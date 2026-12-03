@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSRF Pacyna/Zuiev/Trzmiel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 36px 20px 72px;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #f0f6fc;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      color: #8b949e;
+      margin: 0 0 26px;
+      font-size: 14px;
+    }
+
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .acc {
+      border-top: 3px solid #388bfd;
+    }
+
+    @media (min-width: 900px) {
+      .acc {
+        position: sticky;
+        top: 14px;
+        z-index: 10;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    .url {
+      background: #0d1117;
+      padding: 9px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #8b949e;
+      border-bottom: 1px solid #30363d;
+    }
+
+    .body {
+      padding: 18px;
+    }
+
+    .state {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .state {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .f {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .f small {
+      display: block;
+      color: #8b949e;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .f b {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f0f6fc;
+      word-break: break-word;
+      white-space: pre-line;
+      display: block;
+    }
+
+    .flash {
+      animation: fl 1.4s ease-out;
+    }
+
+    @keyframes fl {
+      0% { background: rgba(248, 81, 73, 0.25); border-color: #f85149; }
+      100% { background: #0d1117; border-color: #30363d; }
+    }
+
+    .ctl {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #21262d;
+    }
+
+    .ctl label {
+      color: #c9d1d9;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 7px 12px;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      background: #0d1117;
+      color: #e6edf3;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: #388bfd;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .b-shop {
+      background: #1f6feb;
+      color: #ffffff;
+    }
+
+    .b-shop:hover {
+      background: #388bfd;
+    }
+
+    .b-evil {
+      background: #da3633;
+      color: #ffffff;
+    }
+
+    .b-evil:hover {
+      background: #f85149;
+    }
+
+    .b-ghost {
+      background: #21262d;
+      border-color: #30363d;
+      color: #c9d1d9;
+    }
+
+    .b-ghost:hover {
+      background: #30363d;
+      color: #ffffff;
+    }
+
+    .mode {
+      font-size: 13px;
+      color: #8b949e;
+      margin-top: 10px;
+    }
+
+    .sc {
+      border-top: 3px solid #f85149;
+    }
+
+    .sc h2 {
+      margin: 8px 0 6px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: #f0f6fc;
+    }
+
+    .sc .tag {
+      display: inline-block;
+      background: rgba(248, 81, 73, 0.15);
+      color: #ff7b72;
+      border: 1px solid rgba(248, 81, 73, 0.35);
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 11.5px;
+      padding: 2px 8px;
+    }
+
+    .sc p {
+      margin: 0 0 12px;
+      color: #8b949e;
+    }
+
+    pre {
+      margin: 8px 0 14px;
+      background: #090c10;
+      color: #a5d6ff;
+      border: 1px solid #21262d;
+      padding: 12px 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      white-space: pre;
+    }
+
+    .entry {
+      border: 1px solid #30363d;
+      border-left-width: 4px;
+      border-radius: 6px;
+      background: #0d1117;
+      padding: 12px 14px;
+      margin-top: 14px;
+    }
+
+    .entry.ok {
+      border-left-color: #f85149;
+    }
+
+    .entry.blocked {
+      border-left-color: #3fb950;
+    }
+
+    .entry.legit {
+      border-left-color: #388bfd;
+    }
+
+    .v {
+      font-weight: 600;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .entry.ok .v {
+      color: #ff7b72;
+    }
+
+    .entry.blocked .v {
+      color: #56d364;
+    }
+
+    .entry.legit .v {
+      color: #58a6ff;
+    }
+
+    .entry pre {
+      margin: 8px 0;
+    }
+
+    .entry > div:last-child {
+      color: #c9d1d9;
+      font-size: 13.5px;
+    }
+
+    .why {
+      font-size: 13px;
+      color: #ff7b72;
+      background: rgba(248, 81, 73, 0.12);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      border: 1px solid rgba(248, 81, 73, 0.3);
+    }
+
+    .sum {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .sum b {
+      font-size: 15px;
+      color: #f0f6fc;
+    }
+
+    .sum ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: #c9d1d9;
+    }
+
+    .sum li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Scenariusze ataku na Sklep Online</h1>
+    <p class="sub">
+      Jesteś zalogowany w sklepie. Poniżej cztery „złośliwe strony”.
+    </p>
+
+    <div class="card acc">
+      <div class="url">https://pszczola.pl/konto &nbsp;|&nbsp; Cookie: sesja=a8f3c91e</div>
+      <div class="body">
+        <div class="state">
+          <div class="f" id="f-email">
+            <small>E-mail</small>
+            <b id="v-email"></b>
+          </div>
+          <div class="f" id="f-addr">
+            <small>Adres dostawy</small>
+            <b id="v-addr"></b>
+          </div>
+          <div class="f" id="f-pts">
+            <small>Punkty</small>
+            <b id="v-pts"></b>
+          </div>
+          <div class="f" id="f-ord">
+            <small>Zamówienia</small>
+            <b id="v-ord"></b>
+          </div>
+        </div>
+
+        <div class="ctl">
+          <label for="mode"><b>Zabezpieczenie sklepu:</b></label>
+          <select id="mode">
+            <option value="none">Brak (podatny)</option>
+            <option value="lax">Ciasteczko SameSite - Lax</option>
+            <option value="token">Token CSRF</option>
+          </select>
+          <button class="b-shop" id="legit">Zwykła zmiana adresu</button>
+          <button class="b-ghost" id="reset">Reset</button>
+        </div>
+
+        <div class="mode" id="modeNote"></div>
+        <div id="legitOut"></div>
+      </div>
+    </div>
+
+    <div id="scenarios"></div>
+
+    <div class="sum">
+      <b>Wnioski</b>
+      <ul>
+        <li>Atak działa, bo przeglądarka dołącza ciasteczko do <i>każdego</i> żądania do danej domeny – niezależnie od tego, która strona je zainicjowała.</li>
+        <li><b>Token CSRF</b> blokuje wszystkie 4 scenariusze, bo obca strona nie może go odczytać (same-origin policy).</li>
+        <li><b>SameSite=Lax</b> blokuje scenariusze 2–4, ale nie scenariusz 1 – nawigacja najwyższego poziomu przez GET nadal niesie ciasteczko. Dlatego zmiany stanu nigdy przez GET.</li>
+        <li>CORS to nie ochrona przed CSRF: w scenariuszu 4 przeglądarka nie pozwoli atakującemu przeczytać odpowiedzi, ale żądanie i tak dotrze do serwera i zostanie wykonane.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var TOKEN = "x9Qe71kLp";
+      var INIT = {
+        email: "pszczola.pszyklad@beemed.com",
+        addr: "ul. Czarnowiejska 87, Kraków",
+        pts: 20094,
+        orders: []
+      };
+
+      var S = {};
+      var mode = "none";
+      var prev = {};
+
+      var $ = function (id) {
+        return document.getElementById(id);
+      };
+
+      function reset() {
+        S = {
+          email: INIT.email,
+          addr: INIT.addr,
+          pts: INIT.pts,
+          orders: []
+        };
+      }
+
+      reset();
+
+      var SC = [
+        {
+          tag: "Atak 1 · GET",
+          title: "Przejęcie konta przez zmianę e-maila",
+          desc: "Ofiara klika link „Odbierz kupon”. Sklep zmienia e-mail przez GET, więc atakujący może potem zrobić „reset hasła” na swój adres.",
+          code: '<a href="https://pszczola.pl/change_email\n   ?email=intruz@koniecswiata.com">\n  Odbierz kupon -90%!\n</a>',
+          btn: "Kliknij link na stronie atakującego",
+          req: {
+            method: "GET",
+            path: "/change_email",
+            params: { email: "intruz@koniecswiata.com" },
+            nav: true
+          },
+          lax: "Lax przepuszcza ciasteczko przy nawigacji najwyższego poziomu przez GET – atak nadal działa."
+        },
+        {
+          tag: "Atak 2 · POST",
+          title: "Zmiana adresu dostawy (ukryty formularz)",
+          desc: "Strona automatycznie wysyła ukryty formularz. Ofiara niczego nie klika, a kolejne zamówienie trafi do atakującego.",
+          code: '<form action="https://pszczola.pl/change_address"\n      method="POST" id="f">\n  <input type="hidden" name="address"\n         value="ul. Koszykowa 1, Warszawa(Polibuda Warszawska?)">\n</form>\n<script>document.getElementById("f").submit()<\/script>',
+          btn: "Otwórz stronę z auto-submitem",
+          req: {
+            method: "POST",
+            path: "/change_address",
+            params: { address: "ul. Koszykowa 1, Warszawa (Polibuda Warszawska?)" }
+          }
+        },
+        {
+          tag: "Atak 3 · POST",
+          title: "Kradzież punktów lojalnościowych",
+          desc: "Ukryty formularz przelewa wszystkie punkty ofiary na konto atakującego – klasyk z „Black Friday”.",
+          code: '<form action="https://pszczola.pl/transfer_points"\n      method="POST" id="f">\n  <input type="hidden" name="to"\n         value="intruz@koniecswiata.com">\n</form>\n<script>document.getElementById("f").submit()<\/script>',
+          btn: "Otwórz stronę „Wygraj nagrodę”",
+          req: {
+            method: "POST",
+            path: "/transfer_points",
+            params: { to: "intruz@koniecswiata.com" }
+          }
+        },
+        {
+          tag: "Atak 4 · fetch",
+          title: "Zakup drogiego produktu przez fetch",
+          desc: "Skrypt używa fetch z credentials: include. Atakujący nie przeczyta odpowiedzi (CORS), ale zamówienie zostanie złożone. Połączone z atakiem 2 daje paczkę wysłaną do atakującego.",
+          code: 'fetch("https://pszczola.pl/order", {\n  method: "POST",\n  mode: "no-cors",\n  credentials: "include",\n  headers: {"Content-Type":\n    "application/x-www-form-urlencoded"},\n  body: "item=Iphone+18+Pro+Max+5+Aparatow!!!&qty=1"\n});',
+          btn: "Uruchom skrypt na stronie atakującego",
+          req: {
+            method: "POST",
+            path: "/order",
+            params: { item: "IPhone 18 Pro Max 5 Aparatów!!!!!”", qty: "1" }
+          }
+        }
+      ];
+
+      var notes = {
+        none: "Brak ochrony: serwer ufa każdemu żądaniu z poprawnym ciasteczkiem.",
+        lax: "SameSite=Lax: przeglądarka nie dołącza ciasteczka do żądań cross-site, z wyjątkiem nawigacji najwyższego poziomu przez GET.",
+        token: "Token CSRF: każda zmiana stanu wymaga ukrytego pola csrf_token=" + TOKEN + ", którego obca strona nie zna."
+      };
+
+      function server(req, own) {
+        var cookie = own || mode !== "lax" || (req.method === "GET" && req.nav);
+
+        if (!cookie) {
+          return {
+            ok: false,
+            cookie: false,
+            msg: "401 Unauthorized – przeglądarka nie dołączyła ciasteczka sesyjnego (SameSite=Lax)."
+          };
+        }
+
+        if (mode === "token" && req.params.csrf_token !== TOKEN) {
+          return {
+            ok: false,
+            cookie: true,
+            msg: "403 Forbidden – brak lub zły token CSRF. Żądanie odrzucone."
+          };
+        }
+
+        var p = req.params;
+
+        if (req.path === "/change_email") {
+          S.email = p.email;
+          return { ok: true, cookie: true, msg: "200 OK – e-mail zmieniony na " + S.email };
+        }
+
+        if (req.path === "/change_address") {
+          S.addr = p.address;
+          return { ok: true, cookie: true, msg: "200 OK – adres zmieniony na " + S.addr };
+        }
+
+        if (req.path === "/transfer_points") {
+          var a = S.pts;
+          S.pts = 0;
+          return { ok: true, cookie: true, msg: "200 OK – przelano " + a + " pkt na " + p.to };
+        }
+
+        if (req.path === "/order") {
+          S.orders.push(p.item + " → " + S.addr);
+          return { ok: true, cookie: true, msg: "200 OK – zamówiono " + p.item + ", wysyłka: " + S.addr };
+        }
+
+        return { ok: false, cookie: true, msg: "404" };
+      }
+
+      function rawReq(req, res, own) {
+        var qs = Object.keys(req.params)
+          .map(function (k) {
+            return k + "=" + req.params[k];
+          })
+          .join("&");
+
+        var path = req.method === "GET" ? req.path + "?" + qs : req.path;
+        var src = own ? "https://pszczola.pl" : "https://super-kupony.evil";
+        var s =
+          req.method + " " + path + " HTTP/1.1\n" +
+          "Host: pszczola.pl\n" +
+          (req.method === "GET" ? "Referer: " : "Origin: ") + src + "\n";
+
+        s += res.cookie
+          ? "Cookie: session=a8f3c91e   <- dołączone automatycznie\n"
+          : "(brak nagłówka Cookie)\n";
+
+        if (req.method === "POST") {
+          s += "\n" + qs;
+        }
+
+        return s;
+      }
+
+      function entry(req, res, own) {
+        var e = document.createElement("div");
+        e.className = "entry " + (own ? "legit" : res.ok ? "ok" : "blocked");
+
+        var v = document.createElement("div");
+        v.className = "v";
+        v.textContent = own
+          ? "Zwykłe żądanie użytkownika"
+          : res.ok
+            ? "ATAK UDANY"
+            : "ATAK ZABLOKOWANY";
+
+        var pre = document.createElement("pre");
+        pre.textContent = rawReq(req, res, own);
+
+        var r = document.createElement("div");
+        r.textContent = "Odpowiedź serwera: " + res.msg;
+
+        e.appendChild(v);
+        e.appendChild(pre);
+        e.appendChild(r);
+        return e;
+      }
+
+      function render() {
+        var vals = {
+          email: S.email,
+          addr: S.addr,
+          pts: S.pts + " pkt",
+          ord: S.orders.length ? S.orders.join("\n") : "brak"
+        };
+
+        Object.keys(vals).forEach(function (k) {
+          var b = $("v-" + k);
+          b.textContent = vals[k];
+
+          if (prev[k] !== undefined && prev[k] !== vals[k]) {
+            var f = $("f-" + k);
+            f.classList.remove("flash");
+            void f.offsetWidth;
+            f.classList.add("flash");
+          }
+
+          prev[k] = vals[k];
+        });
+
+        $("modeNote").textContent = notes[mode];
+      }
+
+      var host = $("scenarios");
+
+      SC.forEach(function (sc, i) {
+        var c = document.createElement("div");
+        c.className = "card sc";
+
+        var u = document.createElement("div");
+        u.className = "url";
+        u.textContent = "https://super-kupony.evil/promo" + (i + 1);
+
+        var b = document.createElement("div");
+        b.className = "body";
+
+        var tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = sc.tag;
+
+        var h = document.createElement("h2");
+        h.textContent = sc.title;
+
+        var p = document.createElement("p");
+        p.textContent = sc.desc;
+
+        var pre = document.createElement("pre");
+        pre.textContent = sc.code;
+
+        var btn = document.createElement("button");
+        btn.className = "b-evil";
+        btn.textContent = sc.btn;
+
+        var out = document.createElement("div");
+
+        btn.addEventListener("click", function () {
+          var res = server(sc.req, false);
+          out.innerHTML = "";
+          out.appendChild(entry(sc.req, res, false));
+
+          if (mode === "lax" && sc.lax && res.ok) {
+            var w = document.createElement("div");
+            w.className = "why";
+            w.textContent = sc.lax;
+            out.appendChild(w);
+          }
+
+          render();
+        });
+
+        [tag, h, p, pre, btn, out].forEach(function (x) {
+          b.appendChild(x);
+        });
+
+        c.appendChild(u);
+        c.appendChild(b);
+        host.appendChild(c);
+        sc.out = out;
+      });
+
+      $("mode").addEventListener("change", function () {
+        mode = this.value;
+        render();
+      });
+
+      $("legit").addEventListener("click", function () {
+        var params = { address: "ul. Floriańska 12, Kraków" };
+        if (mode === "token") {
+          params.csrf_token = TOKEN;
+        }
+
+        var req = {
+          method: "POST",
+          path: "/change_address",
+          params: params
+        };
+
+        var res = server(req, true);
+        $("legitOut").innerHTML = "";
+        $("legitOut").appendChild(entry(req, res, true));
+        render();
+      });
+
+      $("reset").addEventListener("click", function () {
+        reset();
+        $("legitOut").innerHTML = "";
+        SC.forEach(function (s) {
+          s.out.innerHTML = "";
+        });
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
