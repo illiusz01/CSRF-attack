@@ -1,0 +1,137 @@
+==================================================
+QUIZ: ATAK CSRF (Cross-Site Request Forgery)
+==================================================
+5 pytan jednokrotnego wyboru. Zaznacz jedna poprawna odpowiedz (A/B/C/D).
+
+
+PYTANIE 1
+Czym jest atak CSRF?
+
+A) Proba zlamania hasla uzytkownika metoda sily brutalnej
+B) Kradziez ciasteczek sesyjnych bezposrednio z dysku ofiary
+C) Wymuszenie na przegladarce ofiary zadania do strony, w ktorej
+   jest ona zalogowana
+D) Podmiana adresu IP serwera w celu przechwycenia calego ruchu
+   sieciowego
+
+
+PYTANIE 2
+Dlaczego akcja zmieniajaca stan (np. dodanie produktu do koszyka)
+nie powinna byc wykonywana metoda GET?
+
+A) Bo adresy GET sa widoczne w historii przegladarki uzytkownika
+B) Bo link GET mozna umiescic w obrazku i wywolac akcje bez
+   wiedzy ofiary
+C) Bo serwery czesto ograniczaja dlugosc calego adresu URL
+   w zadaniu
+D) Bo przegladarki nie zapisuja parametrow GET w pamieci
+   podrecznej
+
+
+PYTANIE 3
+Co zapewnia poprawnie zaimplementowany token CSRF?
+
+A) Szyfrowanie calej tresci formularza przed jego wyslaniem
+B) Serwer sprawdza tajna wartosc znana tylko wlasciwej stronie
+   uzytkownika
+C) Przyspieszenie przetwarzania formularza po stronie serwera
+D) Automatyczne wylogowanie uzytkownika po kazdej akcji w serwisie
+
+
+PYTANIE 4
+Co oznacza atrybut ciasteczka SameSite=Strict?
+
+A) Ciasteczko jest dodatkowo szyfrowane kluczem serwera
+B) Ciasteczko dziala wylacznie w trybie przegladania prywatnego
+C) Przegladarka nie dolacza ciasteczka do zadan z innej domeny
+   niz wlasna
+D) Ciasteczko usuwane zaraz po zamknieciu karty przegladarki
+
+
+PYTANIE 5
+Jak najlepiej chronic zmiane krytycznych danych (np. e-mail do
+odzyskiwania hasla)?
+
+A) Wymagac dluzszego i bardziej skomplikowanego hasla logowania
+B) Dodac prosta captche na stronie logowania do konta uzytkownika
+C) Wymagac ponownego podania hasla razem z tokenem CSRF przy
+   zmianie
+D) Wysylac powiadomienie e-mail po kazdej zmianie danych konta
+
+
+--------------------------------------------------
+KLUCZ ODPOWIEDZI: 1-C, 2-B, 3-B, 4-C, 5-C
+--------------------------------------------------
+
+
+
+==================================================
+ZADANIA: UZUPELNIJ ZABEZPIECZENIE CSRF
+==================================================
+W kazdym zadaniu brakuje jednego, krotkiego elementu zabezpieczenia.
+Uzupelnij kod w miejscu wskazanym komentarzem.
+
+
+ZADANIE 1
+---------
+Dopisz w formularzu jedno ukryte pole (typu hidden), ktore przekaze
+na serwer token CSRF o wartosci qp7721zabka.
+
+<form action="/przelew" method="POST">
+    <label>Kwota:</label>
+    <input type="number" name="kwota">
+
+    <!-- TUTAJ DODAJ ZABEZPIECZENIE CSRF -->
+
+    <button type="submit">Wykonaj przelew</button>
+</form>
+
+
+ZADANIE 2
+---------
+Uzupelnij instrukcje warunkowa if, aby serwer zablokowal usuniecie
+konta, jesli token z zadania nie zgadza sie z tokenem zapisanym
+w sesji uzytkownika.
+
+def usun_konto(zadanie):
+    token_z_zadania = zadanie.form.get("csrf_token")
+    token_z_sesji = zadanie.session.get("csrf_token")
+
+    # UZUPELNIJ WARUNEK W NAWIASACH
+    if ( ):
+        return "Blad 403: zadanie odrzucone"
+
+    baza.usun_konto(zadanie.user_id)
+    return "Konto zostalo usuniete"
+
+
+ZADANIE 3
+---------
+Dopisz w sekcji headers jedna linijke, ktora przekaze token CSRF
+do serwera razem z zadaniem axios.
+
+const mojToken = "sekret_4455";
+
+axios.post("/api/zmien-adres", {
+    nowy_adres: adresUzytkownika
+}, {
+    headers: {
+        "Content-Type": "application/json"
+        // TUTAJ DODAJ NAGLOWEK Z TOKENEM CSRF
+    }
+});
+
+
+--------------------------------------------------
+ROZWIAZANIA
+--------------------------------------------------
+
+Zadanie 1:
+<input type="hidden" name="csrf_token" value="qp7721zabka">
+
+Zadanie 2:
+if (token_z_zadania != token_z_sesji):
+(lub rownowaznie: if (!token_z_zadania || token_z_zadania !== token_z_sesji):)
+
+Zadanie 3:
+"X-CSRF-Token": mojToken
