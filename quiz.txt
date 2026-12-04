@@ -1,0 +1,44 @@
+PYTANIE 1
+Czym jest atak CSRF?
+A) Próba złamania hasła użytkownika metoda siły brutalnej
+B) Kradzież ciasteczek sesyjnych bezpośrednio z dysku ofiary
+C) Wymuszenie na przeglądarce ofiary zadania do strony, w której jest ona zalogowana
+D) Podmiana adresu IP serwera w celu przechwycenia całego ruchu sieciowego
+
+
+PYTANIE 2
+Dlaczego akcja zmieniająca stan (np. dodanie produktu do koszyka)
+nie powinna być wykonywana metoda GET?
+
+A) Bo adresy GET są widoczne w historii przeglądarki użytkownika
+B) Bo link GET można umieścić w obrazku i wywołać akcje bez wiedzy ofiary
+C) Bo serwery często ograniczają długość całego adresu URL w zadaniu
+D) Bo przeglądarki nie zapisują parametrów GET w pamięci podręcznej
+
+
+PYTANIE 3
+Co zapewnia poprawnie zaimplementowany token CSRF?
+A) Szyfrowanie całej treści formularza przed jego wysłaniem
+B) Serwer sprawdza tajna wartość znana tylko właściwej stronie użytkownika
+C) Przyspieszenie przetwarzania formularza po stronie serwera
+D) Automatyczne wylogowanie użytkownika po każdej akcji w serwisie
+
+
+PYTANIE 4
+Co oznacza atrybut ciasteczka SameSite=Strict?
+
+A) Ciasteczko jest dodatkowo szyfrowane kluczem serwera
+B) Ciasteczko działa wyłącznie w trybie przeglądania prywatnego
+C) Przeglądarka nie dołącza ciasteczka do zadań z innej domeny niż własna
+D) Ciasteczko usuwane zaraz po zamknięciu karty przeglądarki
+
+
+PYTANIE 5
+Jak najlepiej chronić zmianę krytycznych danych (np. e-mail do
+odzyskiwania hasła)?
+
+A) Wymagać dłuższego i bardziej skomplikowanego hasła logowania
+B) Dodać prosta captche na stronie logowania do konta użytkownika
+C) Wymagać ponownego podania hasła razem z tokenem CSRF przy zmianie
+D) Wysyłać powiadomienie e-mail po każdej zmianie danych konta
+
