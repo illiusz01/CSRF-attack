@@ -10,6 +10,7 @@ Projekt z przedmiotu **BAWiM** poświęcony atakom **CSRF**. Pokazuje, w jaki sp
 4. 2 bardziej rozbudowane aplikacje webowe (Bank + Sklep z Newsletterem)
 5. `csrf.html` – plik z 4 prostymi demami na potrzeby prezentacji
 6. `csrf-swieta.zip` archiwum ze świątecznym demo ataku
+7. `csrf-bank.zip` archiwum z demo atakiem banku
 ---
 
 **Autorzy:** Illia Zuiev, Adam Pacyna, Filip Trzmiel – AGH CBZ 2026
